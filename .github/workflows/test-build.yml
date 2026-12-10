@@ -1,0 +1,30 @@
+name: Build faketik for 3DS
+
+on:
+  push:
+    branches: [build/v1.1.2-test.1]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container: devkitpro/devkitarm@sha256:15b79ce75822c289538d8153da5fa7aafe5e6adc32ad8a575a197beca0f0761b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Build the test app and the UniStore sprite sheet
+        run: |
+          make TARGET=faketik-test APP_TITLE='faketik (test)'
+          tex3ds --atlas --format rgba8 --output faketik-test.t3x "$DEVKITPRO/libctru/default_icon.png"
+          cp "$DEVKITPRO/libctru/default_icon.png" faketik-test-icon.png
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: faketik-test
+          path: |
+            faketik-test.3dsx
+            faketik-test.t3x
+            faketik-test-icon.png
+          if-no-files-found: error
